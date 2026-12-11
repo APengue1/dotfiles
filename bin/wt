@@ -28,12 +28,23 @@ list_all_branches () {
 	sort -u
 }
 
+user_selects_worktree () {
+	user_selects_worktrees false
+}
+
 user_selects_worktrees () {
+	multi=$1
+	if ! $multi; then
+		multi=""
+	else
+		multi="--multi"
+	fi
+
 	git worktree list | \
 	grep -v '(bare)'  | \
 	awk '{print $1}'  | \
 	sed "s|$(pwd)/||" | \
-	fzf --multi --preview='echo; git -C {} log --oneline'
+	fzf $multi --preview='echo; git -C {} log --oneline'
 }
 
 get_main_branch () {
