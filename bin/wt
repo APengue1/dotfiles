@@ -52,16 +52,20 @@ get_main_branch () {
 }
 
 do_icp () {
-	icp $(get_main_branch) $worktree_dir
+	if command -v icp >/dev/null 2>&1; then
+		icp $(get_main_branch) $worktree_dir
+	fi
 }
 
 do_ignite () {
-	ignite_file="$(get_main_branch)/.ignite"
-	if [ -f $ignite_file ]; then
-		cp $ignite_file $worktree_dir
-	fi
+	if command -v ignite >/dev/null 2>&1; then
+		ignite_file="$(get_main_branch)/.ignite"
+		if [ -f $ignite_file ]; then
+			cp $ignite_file $worktree_dir
+		fi
 
-	cd $worktree_dir && ignite
+		cd $worktree_dir && ignite
+	fi
 }
 
 new () {
