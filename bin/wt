@@ -143,6 +143,29 @@ clone () {
 }
 
 cmd=$1
+
+case $cmd in
+	"clone" | "c")
+		if [ $# -lt 2 ]; then
+			echo "Remote URL required."
+			print_usage
+			exit 1
+		fi
+
+		remote_url=$2
+		destination=$3
+		clone
+		exit 0
+		;;
+	"-h" | "--help" | "help")
+		print_usage
+		exit 0
+		;;
+esac
+
+# Perform all following tasks from bare common dir.
+cd "$(git rev-parse --git-common-dir | xargs dirname)"
+
 case $cmd in
 	"new" | "n")
 		if [ $# -lt 2 ]; then
@@ -170,21 +193,6 @@ case $cmd in
 			;;
 		esac
 		remove
-		;;
-	"clone" | "c")
-		if [ $# -lt 2 ]; then
-			echo "Remote URL required."
-			print_usage
-			exit 1
-		fi
-
-		remote_url=$2
-		destination=$3
-		clone
-		;;
-	"-h" | "--help" | "help")
-		print_usage
-		exit 0
 		;;
 	*)
 		echo "wt: invalid command: $cmd"
