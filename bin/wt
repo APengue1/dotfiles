@@ -3,7 +3,7 @@
 set -e
 
 print_usage () {
-	echo 'Usage:\n'
+	echo 'Usage:'
 	echo 'wt clone <remote-url> [clone_dir]'
 	echo 'wt new <worktree_name> [worktree_dir]'
 	echo 'wt add [worktree_dir]'
