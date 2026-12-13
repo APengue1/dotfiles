@@ -63,7 +63,13 @@ get_main_branch () {
 }
 
 bare_common_dir () {
-	git rev-parse --git-common-dir | xargs dirname
+	dir=$(git rev-parse --git-common-dir | xargs dirname)
+
+	if [ $dir = "." ]; then
+		dir=$(pwd)
+	fi
+
+	echo $dir
 }
 
 do_icp () {
