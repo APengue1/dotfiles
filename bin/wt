@@ -136,6 +136,7 @@ add () {
 }
 
 remove () {
+	_bare_common_dir=$(bare_common_dir)
 	worktrees=$(user_selects_worktrees)
 	for worktree in $worktrees
 	do
@@ -144,7 +145,7 @@ remove () {
 		git worktree remove $worktree $force
 		echo "Removed worktree:" $worktree
 
-		git branch $delete_branch $branch
+		git -C $_bare_common_dir branch $delete_branch $branch
 	done
 }
 
