@@ -43,15 +43,17 @@ user_selects_worktrees () {
 
 	worktrees=$(
 		git worktree list | \
-		grep -v '(bare)'  | \
 		awk '{print $1}'  | \
 		sed "s|$(bare_common_dir)/||" | \
+		sed "s|$(bare_common_dir)|\$WT_ROOT|" | \
 		fzf $multi --preview='echo; git -C "$(git rev-parse --git-common-dir | xargs dirname)/"{} log --oneline'
 	)
 
 	for worktree in $worktrees
 	do
-		if [ -d $(bare_common_dir)/$worktree ]; then
+		if [ $worktree = "\$WT_ROOT" ]; then
+			echo $(bare_common_dir)
+		elif [ -d $(bare_common_dir)/$worktree ]; then
 			# If the worktree is in `bare_common_dir` (and was `sed` out),
 			# substitute it back in.
 			echo $(bare_common_dir)/$worktree
