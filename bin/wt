@@ -8,6 +8,7 @@ print_usage () {
 	echo 'wt new <worktree_name> [worktree_dir]'
 	echo 'wt add [worktree_dir]'
 	echo 'wt remove [-f|--force]'
+	echo 'wt select'
 	echo 'wt help|-h|--help'
 }
 
@@ -171,15 +172,7 @@ case $cmd in
 		remote_url=$2
 		destination=$3
 		clone
-		exit 0
 		;;
-	"-h" | "--help" | "help")
-		print_usage
-		exit 0
-		;;
-esac
-
-case $cmd in
 	"new" | "n")
 		if [ $# -lt 2 ]; then
 			echo "worktree_name required."
@@ -206,6 +199,12 @@ case $cmd in
 			;;
 		esac
 		remove
+		;;
+	"select" | "s")
+		user_selects_worktree
+		;;
+	"-h" | "--help" | "help")
+		print_usage
 		;;
 	*)
 		echo "wt: invalid command: $cmd"
