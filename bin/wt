@@ -40,11 +40,15 @@ user_selects_worktrees () {
 		multi="--multi"
 	fi
 
-	git worktree list | \
-	grep -v '(bare)'  | \
-	awk '{print $1}'  | \
-	sed "s|$(pwd)/||" | \
-	fzf $multi --preview='echo; git -C {} log --oneline'
+	worktree_dir=$(
+		git worktree list | \
+		grep -v '(bare)'  | \
+		awk '{print $1}'  | \
+		sed "s|$(bare_common_dir)/||" | \
+		fzf $multi --preview='echo; git -C {} log --oneline'
+	)
+	
+	echo $(bare_common_dir)/$worktree_dir
 }
 
 get_main_branch () {
