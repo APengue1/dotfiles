@@ -41,15 +41,27 @@ user_selects_worktrees () {
 		multi="--multi"
 	fi
 
-	worktree_dir=$(
+	worktrees=$(
 		git worktree list | \
 		grep -v '(bare)'  | \
 		awk '{print $1}'  | \
 		sed "s|$(bare_common_dir)/||" | \
 		fzf $multi --preview='echo; git -C "$(git rev-parse --git-common-dir | xargs dirname)/"{} log --oneline'
 	)
-	
-	echo $(bare_common_dir)/$worktree_dir
+
+	for worktree in $worktrees
+	do
+		if [ -d $(bare_common_dir)/$worktree ]; then
+			# If the worktree is in `bare_common_dir` (and was `sed` out),
+			# substitute it back in.
+			echo $(bare_common_dir)/$worktree
+		else
+			# A worktree could be created outside the `bare_common_dir`.
+			# In which case, use the $worktree as is since `bare_common_dir`
+			# was never `sed` out.
+			echo $worktree
+		fi
+	done
 }
 
 get_main_branch () {
