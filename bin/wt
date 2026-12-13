@@ -62,6 +62,10 @@ get_main_branch () {
 	fi
 }
 
+bare_common_dir () {
+	git rev-parse --git-common-dir | xargs dirname
+}
+
 do_icp () {
 	if command -v icp >/dev/null 2>&1; then
 		icp $(get_main_branch) $worktree_dir
@@ -84,6 +88,7 @@ new () {
 
 	if [ -z "$worktree_dir" ]; then
 		worktree_dir="$worktree_name"
+		cd "$(bare_common_dir)"
 	fi
 
 	git worktree add --no-track $worktree_dir -b $worktree_name origin/$branch
@@ -97,6 +102,7 @@ add () {
 
 	if [ -z "$worktree_dir" ]; then
 		worktree_dir="$branch"
+		cd "$(bare_common_dir)"
 	fi
 
 	git worktree add $worktree_dir $branch
@@ -162,9 +168,6 @@ case $cmd in
 		exit 0
 		;;
 esac
-
-# Perform all following tasks from bare common dir.
-cd "$(git rev-parse --git-common-dir | xargs dirname)"
 
 case $cmd in
 	"new" | "n")
