@@ -67,18 +67,14 @@ user_selects_worktrees () {
 }
 
 get_main_branch () {
-	if [ -z "$main_branch" ]; then
-		git_dir="$1"
-		if [ -z $git_dir ]; then
-			git_dir="./"
-		fi
-
-		git -C $git_dir branch --list | \
-			grep '*' | \
-			awk '{print $NF}'
-	else
-		echo $main_branch
+	git_dir="$1"
+	if [ -z $git_dir ]; then
+		git_dir="$(bare_common_dir)"
 	fi
+
+	git -C $git_dir branch --list | \
+		grep '*' | \
+		awk '{print $NF}'
 }
 
 bare_common_dir () {
@@ -93,13 +89,13 @@ bare_common_dir () {
 
 do_icp () {
 	if command -v icp >/dev/null 2>&1; then
-		icp $(get_main_branch) $worktree_dir
+		icp "$(bare_common_dir)/$(get_main_branch)" $worktree_dir
 	fi
 }
 
 do_ignite () {
 	if command -v ignite >/dev/null 2>&1; then
-		ignite_file="$(get_main_branch)/.ignite"
+		ignite_file="$(bare_common_dir)/$(get_main_branch)/.ignite"
 		if [ -f $ignite_file ]; then
 			cp $ignite_file $worktree_dir
 		fi
@@ -112,8 +108,7 @@ new () {
 	branch=$(user_selects_branch)
 
 	if [ -z "$worktree_dir" ]; then
-		worktree_dir="$worktree_name"
-		cd "$(bare_common_dir)"
+		worktree_dir="$(bare_common_dir)/$worktree_name"
 	fi
 
 	git worktree add --no-track $worktree_dir -b $worktree_name origin/$branch
@@ -126,8 +121,7 @@ add () {
 	branch=$(user_selects_branch)
 
 	if [ -z "$worktree_dir" ]; then
-		worktree_dir="$branch"
-		cd "$(bare_common_dir)"
+		worktree_dir="$(bare_common_dir)/$branch"
 	fi
 
 	git worktree add $worktree_dir $branch
